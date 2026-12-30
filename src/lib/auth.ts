@@ -1,9 +1,10 @@
 import "server-only";
 
 import { MongoClient } from "mongodb";
-import { betterAuth } from "better-auth";
+import { APIError, betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { jwt } from "better-auth/plugins";
+import { PASSWORD_ERROR, validatePassword } from "@/lib/password";
 
 /*
  * BetterAuth server configuration (CateraOS client repo).
@@ -94,6 +95,29 @@ export const auth = betterAuth({
         type: "string",
         required: false,
       },
+    },
+  },
+
+  // Server-side validation that the forms can't skip: reject weak
+  // passwords before the user is created or changed.
+  hooks: {
+    before: async (ctx) => {
+      // The runtime hook context carries `method`, `path` and `body`;
+      // BetterAuth's declared type for `before` omits them, so narrow it.
+      const { method, path } = ctx as typeof ctx & {
+        method?: string;
+        path?: string;
+      };
+      if (method !== "POST") return;
+      if (path !== "/sign-up/email" && path !== "/update-user") return;
+      const body = ctx.body as { password?: unknown } | undefined;
+      if (typeof body?.password !== "string") return;
+      if (!validatePassword(body.password)) {
+        throw APIError.from("BAD_REQUEST", {
+          message: PASSWORD_ERROR,
+          code: "WEAK_PASSWORD",
+        });
+      }
     },
   },
 

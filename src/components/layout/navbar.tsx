@@ -5,8 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X as CloseIcon } from "lucide-react";
 import { cn } from "cn";
+import { authClient } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { Container } from "./container";
+import { UserMenu } from "./user-menu";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -28,6 +30,7 @@ function isActiveLink(pathname: string, href: string) {
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const { data: session, isPending } = authClient.useSession();
 
   // Close the mobile menu on every navigation (state adjusted during render,
   // per React's "adjusting state when a prop changes" pattern)
@@ -85,33 +88,49 @@ export function Navbar() {
           })}
         </nav>
 
-        <div className="hidden items-center gap-1 md:flex">
-          {authLinks.map((link) => (
-            <Button
-              key={link.href}
-              variant={link.href === "/login" ? "ghost" : "default"}
-              asChild
-              className={link.href === "/login" ? "" : "px-4"}
-            >
-              <Link href={link.href}>{link.label}</Link>
-            </Button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
-          className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
-        >
-          {open ? (
-            <CloseIcon className="size-5" />
+        <div className="flex items-center gap-1">
+          {isPending ? (
+            // Keeps the header from jumping while the session loads.
+            <div
+              aria-hidden="true"
+              className="h-9 w-9 animate-pulse rounded-full bg-muted md:w-36"
+            />
+          ) : session ? (
+            <UserMenu user={session.user} />
           ) : (
-            <Menu className="size-5" />
+            <div className="hidden items-center gap-1 md:flex">
+              {authLinks.map((link) => (
+                <Button
+                  key={link.href}
+                  variant={link.href === "/login" ? "ghost" : "default"}
+                  asChild
+                  className={link.href === "/login" ? "" : "px-4"}
+                >
+                  <Link
+                    href={`${link.href}?callbackURL=${encodeURIComponent(pathname)}`}
+                  >
+                    {link.label}
+                  </Link>
+                </Button>
+              ))}
+            </div>
           )}
-        </button>
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? "Close menu" : "Open menu"}
+            className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-muted md:hidden"
+          >
+            {open ? (
+              <CloseIcon className="size-5" />
+            ) : (
+              <Menu className="size-5" />
+            )}
+          </button>
+        </div>
       </Container>
 
       {/* Mobile menu */}
@@ -142,18 +161,35 @@ export function Navbar() {
               </Link>
             );
           })}
-          <div className="mt-3 flex gap-2 border-t border-border pt-4">
-            <Button variant="outline" asChild className="flex-1">
-              <Link href="/login" onClick={() => setOpen(false)}>
-                Login
-              </Link>
-            </Button>
-            <Button asChild className="flex-1">
-              <Link href="/register" onClick={() => setOpen(false)}>
-                Register
-              </Link>
-            </Button>
-          </div>
+          {!isPending && !session ? (
+            <div className="mt-3 flex gap-2 border-t border-border pt-4">
+              <Button variant="outline" asChild className="flex-1">
+                <Link
+                  href={`/login?callbackURL=${encodeURIComponent(pathname)}`}
+                  onClick={() => setOpen(false)}
+                >
+                  Login
+                </Link>
+              </Button>
+              <Button asChild className="flex-1">
+                <Link
+                  href={`/register?callbackURL=${encodeURIComponent(pathname)}`}
+                  onClick={() => setOpen(false)}
+                >
+                  Register
+                </Link>
+              </Button>
+            </div>
+          ) : null}
+          {!isPending && session ? (
+            <div className="mt-3 border-t border-border pt-4">
+              <Button variant="outline" asChild className="w-full">
+                <Link href="/dashboard" onClick={() => setOpen(false)}>
+                  Dashboard
+                </Link>
+              </Button>
+            </div>
+          ) : null}
         </Container>
       </div>
     </header>
