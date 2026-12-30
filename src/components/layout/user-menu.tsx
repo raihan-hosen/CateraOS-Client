@@ -59,7 +59,7 @@ export function UserMenu({ user }: UserMenuProps) {
         <Button
           type="button"
           variant="ghost"
-          className="h-9 gap-2 rounded-full pl-1 pr-2.5"
+          className="h-9 gap-2 rounded-full pl-1 pr-2.5 text-cream hover:bg-cream/10 hover:text-cream"
           aria-label="Account menu"
         >
           <Avatar className="size-7">
@@ -76,7 +76,7 @@ export function UserMenu({ user }: UserMenuProps) {
             {user.name.split(" ")[0]}
           </span>
           <ChevronDown
-            className="size-4 text-muted-foreground"
+            className="size-4 text-cream/70"
             aria-hidden="true"
           />
         </Button>
