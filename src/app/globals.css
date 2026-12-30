@@ -1,0 +1,134 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * CateraOS design tokens.
+ * Components must always use these variables / the derived utilities
+ * (bg-background, text-foreground, bg-primary, font-heading, ...)
+ * instead of hard-coding hex colors.
+ */
+@theme inline {
+  /* Fonts — values are injected by next/font on <html> */
+  --font-sans: var(--font-outfit);
+  --font-heading: var(--font-playfair);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand palette utilities: bg-cream, text-charcoal, bg-burnt-orange, text-olive */
+  --color-cream: var(--cream);
+  --color-charcoal: var(--charcoal);
+  --color-burnt-orange: var(--burnt-orange);
+  --color-olive: var(--olive);
+
+  /* Semantic tokens (shadcn/ui) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Radius scale — base radius is 12px (card radius rule) */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* CateraOS brand palette */
+  --cream: #fff9f2;
+  --charcoal: #1c1917;
+  --burnt-orange: #c2410c;
+  --olive: #3f6212;
+  --white: #ffffff;
+
+  /* Semantic tokens */
+  --background: var(--cream);
+  --foreground: var(--charcoal);
+  --card: var(--white);
+  --card-foreground: var(--charcoal);
+  --popover: var(--white);
+  --popover-foreground: var(--charcoal);
+  --primary: var(--burnt-orange);
+  --primary-foreground: var(--white);
+  --secondary: var(--olive);
+  --secondary-foreground: var(--white);
+  --muted: color-mix(in srgb, var(--charcoal) 6%, var(--cream));
+  --muted-foreground: color-mix(in srgb, var(--charcoal) 65%, var(--cream));
+  --accent: color-mix(in srgb, var(--burnt-orange) 10%, var(--cream));
+  --accent-foreground: var(--charcoal);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: color-mix(in srgb, var(--charcoal) 12%, transparent);
+  --input: color-mix(in srgb, var(--charcoal) 15%, var(--cream));
+  --ring: var(--burnt-orange);
+
+  /* 12px card radius, pill buttons use rounded-full */
+  --radius: 0.75rem;
+
+  --chart-1: #c2410c;
+  --chart-2: #3f6212;
+  --chart-3: #1c1917;
+  --chart-4: color-mix(in srgb, var(--burnt-orange) 55%, var(--cream));
+  --chart-5: color-mix(in srgb, var(--olive) 55%, var(--cream));
+
+  --sidebar: var(--white);
+  --sidebar-foreground: var(--charcoal);
+  --sidebar-primary: var(--burnt-orange);
+  --sidebar-primary-foreground: var(--white);
+  --sidebar-accent: var(--muted);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Headings always render in Playfair Display */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-playfair);
+  }
+}
