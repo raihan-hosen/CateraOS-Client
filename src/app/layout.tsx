@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Outfit, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import { ToastProvider } from "@/components/providers/toast-provider";
 import "./globals.css";
 
-const outfit = Outfit({
+const inter = Inter({
   variable: "--font-outfit",
   subsets: ["latin"],
   display: "swap",
@@ -28,7 +28,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${outfit.variable} ${playfairDisplay.variable} h-full antialiased`}
+      className={`${inter.variable} ${playfairDisplay.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         {children}

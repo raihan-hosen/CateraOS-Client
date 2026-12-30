@@ -6,9 +6,8 @@ import { DashboardWelcome } from "@/components/dashboard-welcome";
 export const metadata: Metadata = { title: "Dashboard" };
 
 /**
- * Placeholder dashboard — the landing spot after login and the target
- * of the avatar menu's "Dashboard" link. Real booking management comes
- * in a later task.
+ * Dashboard page – shows the user's role and a welcome message.
+ * Redirect logic is handled by the navbar hook on mount.
  */
 export default function DashboardPage() {
   return (
