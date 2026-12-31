@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useToast } from "@/components/providers/toast-provider";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ export const BookingRequestForm = ({
   }>({});
   const [submitting, setSubmitting] = useState(false);
   const [showEstimate, setShowEstimate] = useState(false);
-  const { toast } = useToast();
+  const toast = toast;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
