@@ -42,11 +42,20 @@ if (missing.length > 0) {
   );
 }
 
-// The URI is not opened until the first query, so importing this file
-// during `next build` is safe.
-const mongoClient = new MongoClient(MONGODB_URI);
+// Cache the client on globalThis so Vercel warm invocations reuse the
+// same connection pool instead of creating a new client per invocation.
+const globalForMongo = globalThis as unknown as { _cateraMongoClient?: MongoClient };
+const mongoClient =
+  globalForMongo._cateraMongoClient ??
+  new MongoClient(MONGODB_URI, {
+    serverSelectionTimeoutMS: 10000,
+    maxPoolSize: 5,
+  });
+globalForMongo._cateraMongoClient = mongoClient;
+
 // Include the database name in MONGODB_URI (e.g. .../cateraos) so both
-// apps share the same `user` collection.
+// apps share the same `user` collection. The driver connects lazily on
+// the first operation, so importing this file during build is safe.
 const db = mongoClient.db();
 
 export const auth = betterAuth({
