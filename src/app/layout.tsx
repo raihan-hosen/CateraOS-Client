@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 import { ToastProvider } from "@/components/providers/toast-provider";
+import { AiChat } from "@/components/ai-chat";
 import "./globals.css";
 
 const inter = Inter({
@@ -32,6 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-full flex-col">
         {children}
+        <AiChat />
         <ToastProvider />
       </body>
     </html>
