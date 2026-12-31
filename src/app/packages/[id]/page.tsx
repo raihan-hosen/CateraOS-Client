@@ -1,14 +1,12 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useSearchParams, useLocation, useParams } from "next/navigation";
-import { api } from "@/lib/api-client";
+import { useState, useEffect } from "react";
+import { useParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface PackageImage {
-  id?: string;
   url?: string;
   placeholder?: boolean;
 }
@@ -50,23 +48,17 @@ const initialState: PackageDetailState = {
 };
 
 export default function PackageDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const location = useLocation();
-  const searchParams = useSearchParams();
+  const { id } = useParams();
 
   // Fetch package detail from API
   useEffect(() => {
     async function fetchPackageDetail() {
       if (!id) {
-        // Navigate back to packages list
-        const params = new URLSearchParams();
-        params.set("error", "invalid_id");
-        const newUrl = `/packages?${params.toString()}`;
-        window.location.href = newUrl;
+        window.location.href = "/packages";
         return;
       }
 
-      // @ts-ignore - fetchApi is available at runtime
+      // @ts-ignore - fetchApi available at runtime
       setState({
         ...initialState,
         loading: true,
@@ -74,6 +66,7 @@ export default function PackageDetailPage() {
       });
 
       try {
+        // @ts-ignore - fetchApi available at runtime
         const response = await fetchApi(`/api/packages/${id}`, {
           credentials: "include",
         });
@@ -81,7 +74,6 @@ export default function PackageDetailPage() {
         if (!response.ok) {
           const errorData = await response.json();
           if (response.status === 404) {
-            // Navigate to 404 page
             window.location.href = "/not-found";
             return;
           }
@@ -105,13 +97,12 @@ export default function PackageDetailPage() {
     }
 
     fetchPackageDetail();
-  }, [id]);
+  }, []);
 
   // Handle book button click
   const handleBookClick = () => {
-    // Navigate to login page with redirect
-    window.location.href = "/login?redirect=/packages/" + id;
-  };
+    window.location.href = "/login?redirect=/packages/" + (id || "");
+  }
 
   const [state, setState] = useState<PackageDetailState>(initialState);
   const { package: pkg, loading, error } = state;
@@ -149,10 +140,7 @@ export default function PackageDetailPage() {
 
         {/* Back Button */}
         <div className="mb-8">
-          <Button
-            size="link"
-            onClick={() => window.history.back()}
-          >
+          <Button onClick={() => window.history.back()}>
             ← Back to Packages
           </Button>
         </div>
@@ -160,7 +148,7 @@ export default function PackageDetailPage() {
         {/* Package Image Gallery */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           {pkg.images?.map((img, index) => {
-            const imageUrl = img?.url || img || '/placeholder-package.svg';
+            const imageUrl = img?.url || '/placeholder-package.svg';
             return (
               <div
                 key={index}
@@ -242,30 +230,28 @@ export default function PackageDetailPage() {
               <h2 className="text-xl font-heading font-semibold text-foreground mb-6">
                 Menu
               </h2>
-              {pkg.menuItems.map((menuItem, menuIndex) => {
-                return (
-                  <div key={menuIndex} className="mb-8">
-                    <h3 className="text-base font-medium text-foreground mb-3">
-                      {menuItem.category}
-                    </h3>
-                    <div className="grid grid-cols-2 gap-4">
-                      {menuItem.items.map((item, itemIndex) => {
-                        return (
-                          <div key={itemIndex} className="p-3 rounded-lg bg-muted/50">
-                            <h4 className="font-medium">{item.name}</h4>
-                            <p className="text-sm text-muted-foreground">{item.description}</p>
-                            <p className="font-medium">{item.price} BDT</p>
-                          </div>
-                        );
-                      })}
-                    </div>
+              {pkg.menuItems.map((menuItem, menuIndex) => (
+                <div key={menuIndex} className="mb-8">
+                  <h3 className="text-base font-medium text-foreground mb-3">
+                    {menuItem.category}
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    {menuItem.items.map((item, itemIndex) => {
+                      return (
+                        <div key={itemIndex} className="p-3 rounded-lg bg-muted/50">
+                          <h4 className="font-medium">{item.name}</h4>
+                          <p className="text-sm text-muted-foreground">{item.description}</p>
+                          <p className="font-medium">{item.price} BDT</p>
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           )}
 
-          {/* Book This Package Button */}
+          {/* Book This Package Button - hide for managers/admins */}
           {!isManagerOrAdmin && (
             <div className="mt-8 p-6 rounded-lg bg-primary/10 border border-primary/20">
               <h3 className="text-lg font-medium text-primary mb-4">
@@ -274,7 +260,7 @@ export default function PackageDetailPage() {
               <p className="text-muted-foreground mb-4">
                 Submit your event details and we'll confirm your booking instantly
               </p>
-              <Button size="lg" onClick={handleBookClick} className="w-full">
+              <Button onClick={handleBookClick} className="w-full">
                 Book Now
               </Button>
             </div>
