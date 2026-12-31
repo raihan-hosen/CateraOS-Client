@@ -47,9 +47,9 @@ export function NewsletterForm({ className }: { className?: string }) {
         onChange={(event) => setEmail(event.target.value)}
         placeholder="you@example.com"
         aria-label="Email address"
-        className="h-10 border-white/20 bg-white/10 text-white placeholder:text-white/50 focus-visible:border-primary focus-visible:ring-primary/40"
+        className="h-10 rounded-full border-border bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/40"
       />
-      <Button type="submit" className="h-10 shrink-0 px-5">
+      <Button type="submit" className="h-10 shrink-0 rounded-full px-5">
         Subscribe
       </Button>
     </form>

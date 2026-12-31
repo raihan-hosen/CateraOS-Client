@@ -8,6 +8,7 @@ interface SectionHeadingProps {
   /** left = flush with content, center = centered (default) */
   align?: "left" | "center";
   className?: string;
+  id?: string;
 }
 
 /**
@@ -22,6 +23,7 @@ export function SectionHeading({
   description,
   align = "center",
   className,
+  id,
 }: SectionHeadingProps) {
   return (
     <div
@@ -31,7 +33,7 @@ export function SectionHeading({
         className
       )}
     >
-      <h2 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+      <h2 id={id} className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
         {title}
       </h2>
       {description ? (

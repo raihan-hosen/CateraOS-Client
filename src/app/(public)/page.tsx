@@ -1,232 +1,154 @@
-import { Inter, Playfair_Display } from "next/font/google";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
+import { ArrowRight, BadgeCheck, ClipboardList, CreditCard, Heart, Search, ShieldCheck, Star, Timer, UtensilsCrossed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
-import { metadata } from "@/app/(public)/metadata";
 import { HomeFeatured } from "@/components/HomeFeatured";
 import { Testimonials } from "@/components/testimonials";
 
-const inter = {
-  variable: "--font-outfit",
-  subsets: ["latin"],
-  display: "swap",
-};
+const CATEGORIES = [
+  { title: "Wedding", description: "Elegant banquet spreads for your big day", image: "/figma/category-wedding.jpg", query: "Wedding" },
+  { title: "Corporate", description: "Polished buffet lunches and event catering", image: "/figma/category-corporate.jpg", query: "Corporate" },
+  { title: "Birthday", description: "Fun, shareable menus for joyful parties", image: "/figma/category-birthday.jpg", query: "Birthday" },
+  { title: "Outdoor", description: "Garden and rooftop meals in fresh air", image: "/figma/category-outdoor.jpg", query: "Outdoor" },
+  { title: "Family Gathering", description: "Home-style favourites for everyone", image: "/figma/category-family.jpg", query: "Family Gathering" },
+];
 
-const playfairDisplay = {
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  display: "swap",
-};
+const STEPS = [
+  { icon: Search, title: "Explore", text: "Browse verified catering packages and menus across Bangladesh." },
+  { icon: ClipboardList, title: "Submit Details", text: "Share your event date, location, guests and special requests." },
+  { icon: BadgeCheck, title: "Get Confirmation", text: "The caterer reviews your request and confirms your booking." },
+  { icon: UtensilsCrossed, title: "Enjoy", text: "Relax and enjoy great food with a verified catering team." },
+];
+
+const PERKS = [
+  { icon: ShieldCheck, title: "Verified Partners", text: "Every caterer is reviewed before serving your event." },
+  { icon: BadgeCheck, title: "Transparent Pricing", text: "One fixed price per person. No hidden costs or negotiation." },
+  { icon: CreditCard, title: "Secure Payments", text: "Pay safely after your event is completed and verified." },
+  { icon: Timer, title: "On-Time Delivery", text: "Starters, mains and desserts arrive right on schedule." },
+  { icon: Heart, title: "Loved by Hosts", text: "Real reviews from real celebrations across the country." },
+];
 
 export default function Home() {
   return (
-    <main>
-      <Container className="mx-auto w-full max-w-7xl px-4 py-12">
-        
-        {/* Hero Section */}
-        <section className="py-24 sm:py-32 border-b border-border">
-          <div className="flex flex-col items-center gap-6">
-            <h1 className="max-w-2xl font-heading text-5xl font-semibold tracking-tight text-foreground sm:text-6xl lg:text-7xl">
+    <div className="bg-background">
+      {/* Hero */}
+      <section className="overflow-hidden">
+        <Container className="grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:gap-14 lg:py-20">
+          <div>
+            <p className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
+              <Star className="h-3.5 w-3.5 fill-primary" aria-hidden /> Bangladesh's catering marketplace
+            </p>
+            <h1 className="mt-5 font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
               Great food for every occasion
             </h1>
-            <p className="max-w-2xl text-lg text-muted-foreground mt-4">
-              Compare verified catering packages across Bangladesh and book the
-              right kitchen for your event in minutes.
+            <p className="mt-5 max-w-xl text-lg leading-8 text-muted-foreground">
+              Compare verified catering packages across Bangladesh and book the right kitchen for your event in minutes — weddings, corporate lunches, birthdays and family gatherings.
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-3 mt-8">
-              <Button size="lg" className="px-6">
-                Explore Catering Services
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button asChild size="lg" className="rounded-full px-7">
+                <Link href="/services">Explore Catering Services <ArrowRight className="ml-1 h-4 w-4" aria-hidden /></Link>
               </Button>
-              <Button variant="outline" size="lg" className="px-6">
-                Become a Catering Partner
+              <Button asChild size="lg" variant="outline" className="rounded-full px-7">
+                <Link href="/about">How it works</Link>
               </Button>
+            </div>
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <span className="flex -space-x-2" aria-hidden>
+                {["/figma/avatar-1.jpg", "/figma/avatar-2.jpg", "/figma/avatar-3.jpg"].map(src => (
+                  <img key={src} src={src} alt="" className="h-10 w-10 rounded-full border-2 border-background object-cover" loading="lazy" />
+                ))}
+              </span>
+              <p className="text-sm text-muted-foreground"><strong className="text-foreground">Trusted by hosts</strong> for weddings, offices and family celebrations.</p>
             </div>
           </div>
-        </section>
+          <img
+            src="/figma/hero.jpg"
+            alt="A long banquet table set with copper serving dishes and fresh flower centrepieces"
+            className="h-72 w-full rounded-2xl object-cover shadow-xl sm:h-96 lg:h-[520px]"
+          />
+        </Container>
+      </section>
 
-        {/* Popular Categories */}
-        <section className="py-16 sm:py-20 border-t border-border">
-          <Container className="flex flex-col items-center gap-10">
-            <SectionHeading
-              title="Popular Categories"
-              description="Browse curated menus tailored to the scale and spirit of your gathering."
-            />
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[["Wedding", "Wedding catering banquet spread"], ["Corporate", "Corporate event buffet table"], ["Birthday", "Birthday celebration catering table"], ["Outdoor", "Outdoor garden catering setup"], ["Family Gathering", "Family gathering dinner table"]].map(([title, description]) => (
-                <Card key={title} className="hover:translate-y-1 hover:shadow-lg transition-all duration-300">
-                  <CardHeader>
-                    <CardTitle className="font-heading text-xl">
-                      {title}
-                    </CardTitle>
-                    <CardDescription>{description}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Button variant="outline" size="sm">
-                      View menus
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </Container>
-        </section>
-
-        {/* Featured Packages Section - Client Component */}
-        <section className="py-20 sm:py-24 border-t border-border">
-          <Container className="flex flex-col items-center gap-8">
-            <SectionHeading
-              title="Featured Packages"
-              description="Hand-picked catering packages for your special event"
-            />
-            <HomeFeatured />
-          </Container>
-        </section>
-
-        {/* How It Works Section */}
-        <section className="py-20 sm:py-24 border-t border-border">
-          <Container className="flex flex-col items-center gap-8">
-            <h2 className="font-heading text-3xl font-semibold text-center text-featured">
-              How It Works
-            </h2>
-            <div className="flex flex-col items-center gap-4 max-w-2xl">
-              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-primary/5">
-                <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm">
-                  1
+      {/* Popular categories */}
+      <section className="py-10 sm:py-14" aria-labelledby="categories-heading">
+        <Container>
+          <SectionHeading id="categories-heading" align="left" title="Popular Categories" description="Browse curated menus tailored to the scale and spirit of your gathering." className="mb-8" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {CATEGORIES.map(cat => (
+              <Link key={cat.title} href={`/services?category=${encodeURIComponent(cat.query)}`} className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                <img src={cat.image} alt={`${cat.title} catering`} className="h-40 w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
+                <span className="block p-4">
+                  <span className="block font-heading text-lg font-semibold group-hover:text-primary">{cat.title}</span>
+                  <span className="mt-1 block text-sm leading-5 text-muted-foreground">{cat.description}</span>
                 </span>
-                <div>
-                  <p className="font-medium">Explore</p>
-                  <p className="text-sm text-muted-foreground">Browse verified catering packages across Bangladesh</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-primary/5">
-                <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm">
-                  2
-                </span>
-                <div>
-                  <p className="font-medium">Submit Details</p>
-                  <p className="text-sm text-muted-foreground">Share your event details and requirements</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-primary/5">
-                <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm">
-                  3
-                </span>
-                <div>
-                  <p className="font-minute">Get Confirmation</p>
-                  <p className="text-sm text-muted-foreground">Receive instant quotes and confirm your booking</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3 px-4 py-2 rounded-full bg-primary/5">
-                <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center text-sm">
-                  4
-                </span>
-                <div>
-                  <p className="font-minute">Enjoy</p>
-                  <p className="text-sm text-muted-foreground">Enjoy your event with verified caterers</p>
-                </div>
-              </div>
-            </div>
-          </Container>
-        </section>
+              </Link>
+            ))}
+          </div>
+        </Container>
+      </section>
 
-        {/* Why Choose Us Section */}
-        <section className="py-20 sm:py-24 border-t border-border">
-          <Container className="flex flex-col items-center gap-8">
-            <h2 className="font-heading text-3xl font-semibold text-center text-featured">
-              Why Choose CateraOS
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-3xl">
-              <div className="p-6 rounded-lg border border-border bg-background text-center hover:translate-y-1 hover:shadow-lg transition-all duration-300">
-                <div className="w-12 h-12 rounded-full bg-primary/5 mx-auto flex items-center justify-center mb-4">
-                  <svg
-                    className="w-6 h-6 text-primary"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    focusable="false"
-                  >
-                    <path d="M17 2H17a5 5 0 0 0 0 10h2m0 0H5a5 5 0 0 0 0 10h14m0-10a1 1 0 0 1 0 2h14a1 1 0 0 1 0 2H5a1 1 0 0 1 0-2h14m-5-6a1 1 0 0 0-1 1H3a1 1 0 0 0-1 1H2a1 1 0 0 1-1-1H0a1 1 0 0 1-1-1v22a1 1 0 0 1 1 1h22a1 1 0 0 1 1 1v-2a1 1 0 0 1 0-2H2a1 1 0 0 1-1-1H0a1 1 0 0 1-1-1z"></path>
-                    <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2"></circle>
-                  </svg>
-                </div>
-                <h3 className="font-heading text-xl font-semibold text-center text-primary">
-                  Verified Partners
-                </h3>
-                <p className="text-sm text-muted-foreground text-center">
-                  All caterers are verified and reviewed
-                </p>
-              </div>
-              <div className="p-6 rounded-lg border border-border bg-background text-center hover:translate-y-1 hover:shadow-lg transition-all duration-300">
-                <div className="w-12 h-12 rounded-full bg-secondary/5 mx-auto flex items-center justify-center mb-4">
-                  <svg
-                    className="w-6 h-6 text-secondary"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    focusable="false"
-                  >
-                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
-                  </svg>
-                </div>
-                <h3 className="font-heading text-xl font-semibold text-center text-secondary">
-                  Transparent Pricing
-                </h3>
-                <p className="text-sm text-muted-foreground text-center">
-                  No hidden costs or negotiation
-                </p>
-              </div>
-              <div className="p-6 rounded-lg border border-border bg-background text-center hover:translate-y-1 hover:shadow-lg transition-all duration-300">
-                <div className="w-12 h-12 rounded-full bg-tertiary/5 mx-auto flex items-center justify-center mb-4">
-                  <svg
-                    className="w-6 h-6 text-tertiary"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    focusable="false"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    <path d="M14.31 8.31l.46.46a1.69 1.69 0 0 1 0 2.39l-.46.46a1.69 1.69 0 0 1-2.39 0L9.5 11.69a1.75 1.75 0 0 0-1.1 1.35 1.69 1.69 0 0 0 .69 2.8l.45.45a1.69 1.69 0 0 1 2.39 0l.45-.45a1.69 1.69 0 0 1 0-2.39z"></path>
-                    <line x1="17" y1="7" x2="23" y2="7"></line>
-                    <line x1="17" y1="4" x2="23" y2="4"></line>
-                  </svg>
-                </div>
-                <h3 className="font-heading text-xl font-semibold text-center text-tertiary">
-                  Instant Booking
-                </h3>
-                <p className="text-sm text-muted-foreground text-center">
-                  Book confirmed instantly
-                </p>
-              </div>
-            </div>
-          </Container>
-        </section>
+      {/* Featured packages */}
+      <section className="py-10 sm:py-14" aria-labelledby="featured-heading">
+        <Container>
+          <SectionHeading id="featured-heading" align="left" title="Featured Packages" description="Hand-picked catering packages for your special event — fixed price per person, confirmed by the server." className="mb-8" />
+          <HomeFeatured />
+          <p className="mt-8 text-center">
+            <Button asChild variant="outline" className="rounded-full px-6"><Link href="/services">View all packages <ArrowRight className="ml-1 h-4 w-4" aria-hidden /></Link></Button>
+          </p>
+        </Container>
+      </section>
 
-        {/* Testimonials Section - hidden until API exists */}
-        <section id="testimonials" className="py-20 sm:py-24 border-t border-border">
-          <Container className="flex flex-col items-center gap-8">
-            <h2 className="font-heading text-3xl font-semibold text-center text-foreground">Client Testimonials</h2>
-            <Testimonials />
-          </Container>
-        </section>
+      {/* How it works */}
+      <section className="border-y border-border bg-muted/50 py-14 sm:py-20" aria-labelledby="how-heading">
+        <Container>
+          <SectionHeading id="how-heading" align="left" title="How It Works" description="From browsing to your first bite in four simple steps." className="mb-8" />
+          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="rounded-xl border border-border bg-card p-5 shadow-sm">
+                <span className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary/10 text-primary"><step.icon className="h-5 w-5" aria-hidden /></span>
+                  <span className="font-heading text-2xl font-semibold text-primary/25" aria-hidden>{String(i + 1).padStart(2, "0")}</span>
+                </span>
+                <h3 className="mt-4 font-heading text-lg font-semibold">{step.title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </Container>
+      </section>
 
-        {/* Partner CTA Section */}
-        <section className="py-24 sm:py-32 border-t border-border">
-          <Container className="flex flex-col items-center gap-8">
-            <h2 className="font-heading text-3xl font-semibold text-center text-featured">
-              Partner with CateraOS
-            </h2>
-            <p className="text-lg text-muted-foreground text-center max-w-xl">
-              Join our network of verified caterers and grow your business. List your
-              packages, reach more clients, and get booked faster.
-            </p>
-            <Button
-              size="lg"
-              className="mt-6 px-8"
-              style={{ background: 'linear-gradient(135deg, #ff6b35, #f78c6a)' }}
-            >
-              Become a Partner
-            </Button>
-          </Container>
-        </section>
-      </Container>
-    </main>
+      {/* Why choose */}
+      <section className="py-14 sm:py-20" aria-labelledby="why-heading">
+        <Container>
+          <SectionHeading id="why-heading" align="left" title="Why Choose CateraOS" description="Everything about booking catering — clear, verified and secure." className="mb-8" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {PERKS.map(perk => (
+              <div key={perk.title} className="rounded-xl border border-border bg-card p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-olive/10 text-olive"><perk.icon className="h-5 w-5" aria-hidden /></span>
+                <h3 className="mt-4 font-heading text-base font-semibold leading-snug">{perk.title}</h3>
+                <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{perk.text}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Testimonials (only when reviews exist) */}
+      <Testimonials />
+
+      {/* Partner CTA */}
+      <section className="bg-charcoal text-white" aria-labelledby="partner-heading">
+        <Container className="flex flex-col items-start gap-6 py-14 sm:py-16 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 id="partner-heading" className="font-heading text-3xl font-semibold leading-tight sm:text-4xl">Your next event deserves great food</h2>
+            <p className="mt-3 text-base leading-7 text-white/70">Join our network of verified caterers and grow your business. List your packages, reach more clients, and get booked faster.</p>
+          </div>
+          <Button asChild size="lg" className="shrink-0 rounded-full px-7">
+            <Link href="/register">Become a Partner <ArrowRight className="ml-1 h-4 w-4" aria-hidden /></Link>
+          </Button>
+        </Container>
+      </section>
+    </div>
   );
 }
