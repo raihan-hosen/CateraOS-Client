@@ -92,7 +92,7 @@ export const BookingRequestForm = ({
           location: form.location,
           guests: parseInt(form.guests),
           specialRequests: form.specialRequests || "",
-          totalAmount: 0, // Server will calculate
+          totalAmount: 0,
         }),
       });
 
@@ -214,11 +214,11 @@ export const BookingRequestForm = ({
 
       {/* Estimate display after submit */}
       {showEstimate && (
-        <div className="mt-4 p-4 rounded-lg bg-primary/10 border border-primary/20">
+        <div className="mt-4 p-4 bg-primary/10 border border-primary/20">
           <h3 className="font-medium text-primary mb-2">Price Estimate</h3>
           <p className="text-lg font-bold">
             <StatusBadge status="Pending" />
-            { " Your total will be calculated as: " }
+            {" Your total will be calculated as: "}
             <span className="font-medium">{form.guests} × price per person = </span>
             <span className="text-primary">{ /* Will be filled in after server responds */ }</span>
           </p>
