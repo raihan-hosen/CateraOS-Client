@@ -4,15 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { HomeFeatured } from "@/components/HomeFeatured";
+import { HomeCategories } from "@/components/home-categories";
 import { Testimonials } from "@/components/testimonials";
-
-const CATEGORIES = [
-  { title: "Wedding", description: "Elegant banquet spreads for your big day", image: "/figma/category-wedding.jpg", query: "Wedding" },
-  { title: "Corporate", description: "Polished buffet lunches and event catering", image: "/figma/category-corporate.jpg", query: "Corporate" },
-  { title: "Birthday", description: "Fun, shareable menus for joyful parties", image: "/figma/category-birthday.jpg", query: "Birthday" },
-  { title: "Outdoor", description: "Garden and rooftop meals in fresh air", image: "/figma/category-outdoor.jpg", query: "Outdoor" },
-  { title: "Family Gathering", description: "Home-style favourites for everyone", image: "/figma/category-family.jpg", query: "Family Gathering" },
-];
 
 const STEPS = [
   { icon: Search, title: "Explore", text: "Browse verified catering packages and menus across Bangladesh." },
@@ -74,17 +67,7 @@ export default function Home() {
       <section className="py-10 sm:py-14" aria-labelledby="categories-heading">
         <Container>
           <SectionHeading id="categories-heading" align="left" title="Popular Categories" description="Browse curated menus tailored to the scale and spirit of your gathering." className="mb-8" />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {CATEGORIES.map(cat => (
-              <Link key={cat.title} href={`/services?category=${encodeURIComponent(cat.query)}`} className="group overflow-hidden rounded-xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-                <img src={cat.image} alt={`${cat.title} catering`} className="h-40 w-full object-cover transition duration-300 group-hover:scale-105" loading="lazy" />
-                <span className="block p-4">
-                  <span className="block font-heading text-lg font-semibold group-hover:text-primary">{cat.title}</span>
-                  <span className="mt-1 block text-sm leading-5 text-muted-foreground">{cat.description}</span>
-                </span>
-              </Link>
-            ))}
-          </div>
+          <HomeCategories />
         </Container>
       </section>
 
