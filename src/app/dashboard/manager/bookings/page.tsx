@@ -56,7 +56,7 @@ export default function Page() {
               return <Fragment key={id}>
                 <tr className="border-b border-border/60 align-top hover:bg-muted/40">
                   <td className="px-4 py-3 font-medium">{b.customerName || b.customerEmail || "Customer"}</td><td className="px-4 py-3">{b.eventType}</td><td className="px-4 py-3">{fmtDate(b.eventDate)}</td><td className="px-4 py-3">{b.location}</td><td className="px-4 py-3">{b.guests}</td><td className="px-4 py-3">{b.packageSnapshot?.name || "Package"}</td><td className="px-4 py-3 font-medium">{taka(b.totalAmount)}</td>
-                  <td className="px-4 py-3"><StatusBadge status={b.status} /><span className="mt-1 block text-xs text-muted-foreground">{b.paymentStatus}</span></td>
+                  <td className="px-4 py-3"><StatusBadge status={b.status} /><span className="mt-1 block text-xs text-muted-foreground">Payment: {b.paymentStatus}</span></td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1">
                     {b.status === "Pending" && <><Button size="sm" className="rounded-full" onClick={() => setPending({ type: "accept", b })}>Accept</Button><Button size="sm" variant="outline" className="rounded-full text-destructive" onClick={() => { setRejectTarget(b); setReason(""); }}>Reject</Button></>}
                     {NEXT[b.status] && b.status !== "Pending" && <Button size="sm" className="rounded-full" onClick={() => setPending({ type: "move", b })}>Move to {NEXT[b.status]}</Button>}

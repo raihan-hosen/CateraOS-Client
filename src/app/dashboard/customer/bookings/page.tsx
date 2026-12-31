@@ -46,8 +46,10 @@ export default function Page() {
     finally { setBusy(false); }
   }
   async function pay(id: string) {
-    try { toast.loading("Starting secure payment…"); await startPayment(id); }
+    const t = toast.loading("Starting secure payment…");
+    try { await startPayment(id); }
     catch (e: any) { toast.error(e?.data?.message || "Could not start payment"); }
+    finally { toast.dismiss(t); }
   }
   async function submitReport(id: string) {
     if (reportText.trim().length < 5) return toast.error("Please add a short description");
