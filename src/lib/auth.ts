@@ -55,9 +55,12 @@ const mongoClient =
 globalForMongo._cateraMongoClient = mongoClient;
 
 // Use MONGODB_DB when set (recommended on Vercel). Otherwise the DB name
-// comes from MONGODB_URI (e.g. .../cateraos). Both client and server must
-// point to the SAME database or logins/dashboards will break.
-const db = MONGODB_DB ? mongoClient.db(MONGODB_DB) : mongoClient.db();
+// comes from MONGODB_URI (e.g. .../cateraos). Final fallback is "cateraos"
+// so a missing DB name doesn't silently point at MongoDB's default "test" DB.
+// Both client and server must point to the SAME database or logins/dashboards break.
+const uriDbName = (() => { try { return new URL(MONGODB_URI).pathname.replace(/^\//, "") || ""; } catch { return ""; } })();
+const dbName = MONGODB_DB || uriDbName || "cateraos";
+const db = mongoClient.db(dbName);
 
 export const auth = betterAuth({
   secret: BETTER_AUTH_SECRET,
