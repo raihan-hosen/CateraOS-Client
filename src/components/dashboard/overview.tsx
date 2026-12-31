@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarDays, Clock, CreditCard, Package, Users, Wallet } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, CreditCard, Package, Users, Wallet } from "lucide-react";
 import { apiJson } from "@/lib/api-client";
 import { DashboardShell } from "./dashboard-shell";
 import { StatCard } from "./stat-card";
@@ -41,6 +41,7 @@ export function Overview({ role, title, description }: { role: "customer" | "man
   ] : [
     { title: "My Bookings", value: stats.totalBookings ?? 0, icon: <CalendarDays className="h-5 w-5" /> },
     { title: "Awaiting Payment", value: stats.awaitingPayment ?? 0, icon: <Clock className="h-5 w-5" /> },
+    { title: "Completed", value: stats.statusCounts?.Completed ?? 0, icon: <CheckCircle2 className="h-5 w-5" /> },
     { title: "Total Paid", value: taka(stats.totalSpent), icon: <CreditCard className="h-5 w-5" /> },
   ];
 
@@ -76,7 +77,11 @@ export function Overview({ role, title, description }: { role: "customer" | "man
             </section>
             <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
               <div className="flex items-center justify-between gap-3"><h2 className="font-heading text-lg font-semibold">Recent bookings</h2><Link className="text-sm font-medium text-primary hover:underline" href={bookingsPath}>View all</Link></div>
-              <div className="mt-4 space-y-3">{(stats.recentBookings || []).length ? stats.recentBookings.map((b: any) => <Link key={b._id} href={`${bookingsPath}/${String(b._id || b.id).replace(/^#/, "")}`} className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3 text-sm hover:bg-muted"><span className="min-w-0"><span className="block truncate font-medium">{b.eventType} · {fmtDate(b.eventDate)}</span><span className="text-muted-foreground">{b.guests} guests · {taka(b.totalAmount)}</span></span><StatusBadge status={b.status} /></Link>) : <EmptyState title="No bookings yet" />}</div>
+              <div className="mt-4 space-y-3">{(stats.recentBookings || []).length ? stats.recentBookings.map((b: any) => {
+                const id = String(b._id || b.id || "").replace(/^#/, "");
+                const href = role === "customer" ? `${bookingsPath}/${id}` : bookingsPath;
+                return <Link key={b._id || id} href={href} className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3 text-sm hover:bg-muted"><span className="min-w-0"><span className="block truncate font-medium">{b.eventType} · {fmtDate(b.eventDate)}</span><span className="text-muted-foreground">{b.guests} guests · {taka(b.totalAmount)}</span></span><StatusBadge status={b.status} /></Link>;
+              }) : <EmptyState title="No bookings yet" />}</div>
             </section>
           </div>
         </div>

@@ -45,11 +45,15 @@ export function ProfileForm({ role }: { role: "customer" | "manager" }) {
     <DashboardShell defaultRole={role}>
       <SectionHeading title={role === "manager" ? "Manager profile" : "My profile"} description="Email, role and account status cannot be changed here." />
       {loading ? <LoadingState /> : error ? <ErrorState message={error} /> : (
-        <form onSubmit={submit} className="grid max-w-3xl gap-4 rounded-xl border border-border bg-card p-5 shadow-sm" noValidate>
+        <form onSubmit={submit} className="mx-auto grid w-full max-w-3xl gap-4 rounded-xl border border-border bg-card p-5 shadow-sm" noValidate>
           <div><label className="text-sm font-medium" htmlFor="pf-email">Email (fixed)</label><Input id="pf-email" value={email} disabled className="mt-1" /></div>
           <div><label className="text-sm font-medium" htmlFor="pf-name">Name *</label><Input id="pf-name" className="mt-1" value={form.name} onChange={e => set("name", e.target.value)} />{errors.name && <p className="mt-1 text-sm text-destructive">{errors.name}</p>}</div>
-          <div><label className="text-sm font-medium" htmlFor="pf-business">Business name</label><Input id="pf-business" className="mt-1" value={form.businessName} onChange={e => set("businessName", e.target.value)} placeholder="Your catering business" /></div>
-          <div><label className="text-sm font-medium" htmlFor="pf-desc">Description</label><Textarea id="pf-desc" className="mt-1" rows={3} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Tell customers about your catering" /></div>
+          {role === "manager" && (
+            <>
+              <div><label className="text-sm font-medium" htmlFor="pf-business">Business name</label><Input id="pf-business" className="mt-1" value={form.businessName} onChange={e => set("businessName", e.target.value)} placeholder="Your catering business" /></div>
+              <div><label className="text-sm font-medium" htmlFor="pf-desc">Catering description</label><Textarea id="pf-desc" className="mt-1 min-h-28" rows={4} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Tell customers about your catering style, specialties, and service area." /></div>
+            </>
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="text-sm font-medium" htmlFor="pf-phone">Phone</label><Input id="pf-phone" className="mt-1" value={form.phone} onChange={e => set("phone", e.target.value)} />{errors.phone && <p className="mt-1 text-sm text-destructive">{errors.phone}</p>}</div>
             <div><label className="text-sm font-medium" htmlFor="pf-address">Address</label><Input id="pf-address" className="mt-1" value={form.address} onChange={e => set("address", e.target.value)} /></div>

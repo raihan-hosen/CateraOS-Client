@@ -88,7 +88,8 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
     <nav aria-label={`${role} dashboard`} className="flex flex-col gap-1 p-4">
       <Link href="/" className="mb-5 font-heading text-2xl font-semibold text-foreground">CateraOS</Link>
       {links.map(l => {
-        const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+        const isOverview = l.href === `/dashboard/${role}`;
+        const active = isOverview ? pathname === l.href : (pathname === l.href || pathname.startsWith(`${l.href}/`));
         return (
           <Link key={l.href} href={l.href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
             className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-primary/10"}`}>
@@ -96,8 +97,9 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
           </Link>
         );
       })}
-      <Link href="/dashboard/notifications" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium hover:bg-primary/10">
-        <Bell className="h-5 w-5" /> Notifications{unread > 0 && <span className="ml-auto rounded-full bg-primary px-2 py-0.5 text-xs text-white">{unread}</span>}
+      <Link href="/dashboard/notifications" onClick={() => setOpen(false)} aria-current={pathname === "/dashboard/notifications" ? "page" : undefined}
+        className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-medium transition ${pathname === "/dashboard/notifications" ? "bg-primary text-primary-foreground" : "hover:bg-primary/10"}`}>
+        <Bell className="h-5 w-5" /> Notifications{unread > 0 && <span className={`ml-auto rounded-full px-2 py-0.5 text-xs ${pathname === "/dashboard/notifications" ? "bg-white/20 text-primary-foreground" : "bg-primary text-white"}`}>{unread}</span>}
       </Link>
       <Link href="/" className="mt-2 flex items-center gap-3 rounded-full px-4 py-2.5 text-sm hover:bg-primary/10"><Home className="h-5 w-5" /> Back to site</Link>
     </nav>
@@ -150,7 +152,7 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
               {profileOpen && (
                 <div className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-border bg-card p-2 shadow-xl" role="menu">
                   <p className="truncate px-3 py-2 text-sm"><span className="block font-semibold">{user?.name || ""}</span><span className="text-muted-foreground">{user?.email || ""}</span></p>
-                  <Link href={role === "manager" ? "/dashboard/manager/profile" : role === "admin" ? "/dashboard/admin" : "/dashboard/customer/profile"} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted" onClick={() => setProfileOpen(false)}><Settings className="h-4 w-4" /> Profile</Link>
+                  <Link href={role === "manager" ? "/dashboard/manager/profile" : role === "admin" ? "/dashboard/admin" : "/dashboard/customer/profile"} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted" onClick={() => setProfileOpen(false)}><Settings className="h-4 w-4" /> {role === "admin" ? "Dashboard" : "Profile"}</Link>
                   <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10" onClick={async () => { await authClient.signOut(); router.push("/login"); router.refresh(); }}><LogOut className="h-4 w-4" /> Logout</button>
                 </div>
               )}
