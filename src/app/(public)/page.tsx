@@ -5,6 +5,7 @@ import { Container } from "@/components/layout/container";
 import { SectionHeading } from "@/components/layout/section-heading";
 import { metadata } from "@/app/(public)/metadata";
 import { HomeFeatured } from "@/components/HomeFeatured";
+import { Testimonials } from "@/components/testimonials";
 
 const inter = {
   variable: "--font-outfit",
@@ -199,17 +200,10 @@ export default function Home() {
         </section>
 
         {/* Testimonials Section - hidden until API exists */}
-        <section
-          id="testimonials"
-          className="py-20 sm:py-24 border-t border-border hidden"
-        >
+        <section id="testimonials" className="py-20 sm:py-24 border-t border-border">
           <Container className="flex flex-col items-center gap-8">
-            <h2 className="font-heading text-3xl font-semibold text-center text-featured">
-              Client Testimonials
-            </h2>
-            <p className="text-muted-foreground text-center">
-              Reviews will appear here once the testimonials API exists
-            </p>
+            <h2 className="font-heading text-3xl font-semibold text-center text-foreground">Client Testimonials</h2>
+            <Testimonials />
           </Container>
         </section>
 
