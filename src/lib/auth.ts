@@ -21,6 +21,7 @@ import { PASSWORD_ERROR, validatePassword } from "@/lib/password";
 
 const {
   MONGODB_URI = "",
+  MONGODB_DB = "",
   BETTER_AUTH_SECRET = "",
   BETTER_AUTH_URL = "",
   GOOGLE_CLIENT_ID = "",
@@ -53,10 +54,10 @@ const mongoClient =
   });
 globalForMongo._cateraMongoClient = mongoClient;
 
-// Include the database name in MONGODB_URI (e.g. .../cateraos) so both
-// apps share the same `user` collection. The driver connects lazily on
-// the first operation, so importing this file during build is safe.
-const db = mongoClient.db();
+// Use MONGODB_DB when set (recommended on Vercel). Otherwise the DB name
+// comes from MONGODB_URI (e.g. .../cateraos). Both client and server must
+// point to the SAME database or logins/dashboards will break.
+const db = MONGODB_DB ? mongoClient.db(MONGODB_DB) : mongoClient.db();
 
 export const auth = betterAuth({
   secret: BETTER_AUTH_SECRET,
