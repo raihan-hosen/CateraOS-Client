@@ -49,7 +49,7 @@ export function BookingRequestForm({ packageId, packageName, pricePerPerson = 0,
       {field("Event date", "eventDate", <Input id="bk-eventDate" type="date" name="eventDate" value={form.eventDate} onChange={e => set("eventDate", e.target.value)} />)}
       {field("Location", "location", <Input id="bk-location" name="location" value={form.location} onChange={e => set("location", e.target.value)} placeholder="Venue / area, city" />)}
       {field("Guests", "guests", <Input id="bk-guests" type="number" min={minimumGuests} name="guests" value={form.guests} onChange={e => set("guests", e.target.value)} />, `Minimum ${minimumGuests} guests`)}
-      {field("Special requests (optional)", "specialRequests", <Textarea id="bk-specialRequests" rows={3} name="specialRequests" value={form.specialRequests} onChange={e => set("specialRequests", e.target.value)} placeholder="e.g. Vegetarian options, stage timing…" />)}
+      {field("Special requests (optional)", "specialRequests", <Textarea id="bk-specialRequests" rows={4} className="min-h-24 resize-y" name="specialRequests" value={form.specialRequests} onChange={e => set("specialRequests", e.target.value)} placeholder="e.g. Vegetarian options, stage timing, dietary needs…" />)}
       <div className="rounded-lg bg-muted/60 px-4 py-3 text-sm" aria-live="polite">
         <span className="text-muted-foreground">Estimated total (display only): </span>
         <strong>{estimate ? taka(estimate) : "—"}</strong>
