@@ -47,7 +47,10 @@ export default function Page() {
   const awaiting = booking.status === "Completed" && !["Paid", "Refunded"].includes(booking.paymentStatus);
   return (
     <DashboardShell defaultRole="customer">
-      <SectionHeading title={`${booking.eventType} booking`} description="All prices and menu details below come from the snapshot saved when you booked." />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <SectionHeading align="left" title={`${booking.eventType} booking`} description="All prices and menu details below come from the snapshot saved when you booked." />
+        <Button variant="outline" className="rounded-full" onClick={() => window.print()}>Print summary</Button>
+      </div>
       <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
         <div className="space-y-6">
           <section className="rounded-xl border border-border bg-card p-5 shadow-sm">
@@ -57,6 +60,8 @@ export default function Page() {
               <div><dt className="text-muted-foreground">Location</dt><dd className="font-medium">{booking.location}</dd></div>
               <div><dt className="text-muted-foreground">Guests</dt><dd className="font-medium">{booking.guests}</dd></div>
               <div><dt className="text-muted-foreground">Special requests</dt><dd>{booking.specialRequests || "None"}</dd></div>
+              <div><dt className="text-muted-foreground">Booking reference</dt><dd className="font-medium">#{String(booking._id || booking.id || "").slice(-6).toUpperCase()}</dd></div>
+              <div><dt className="text-muted-foreground">Booked on</dt><dd className="font-medium">{fmtDate(booking.createdAt)}</dd></div>
             </dl>
           </section>
 
