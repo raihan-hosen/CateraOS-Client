@@ -7,6 +7,7 @@ import { SectionHeading } from "@/components/layout/section-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
 
 export default function ContactPage() {
   const [loading, setLoading] = useState(false);
@@ -32,7 +33,7 @@ export default function ContactPage() {
     };
 
     try {
-      const response = await fetch("http://localhost:5000/contact", {
+      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"}/api/contact`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
