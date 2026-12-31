@@ -1,314 +1,64 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Container } from "@/components/layout/container";
-import { SectionHeading } from "@/components/layout/section-heading";
-import { Sidebar } from "@/components/dashboard/sidebar";
-import { Header } from "@/components/dashboard/header";
-import { useNavigate, useSearchParams } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/dashboard/status-badge";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
+import { apiJson } from "@/lib/api-client";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { ConfirmDialog } from "@/components/dashboard/confirm-dialog";
+import { StatusBadge } from "@/components/dashboard/status-badge";
+import { EmptyState, ErrorState, LoadingState, fmtDate, taka } from "@/components/dashboard/page-state";
+import { SectionHeading } from "@/components/layout/section-heading";
+import { Button } from "@/components/ui/button";
 
-interface Event {
-  id: string;
-  bookingId: string;
-  customerName: string;
-  eventType: string;
-  eventDate: string;
-  location: string;
-  guests: number;
-  packageName: string;
-  status: string;
-  startedAt?: string;
-  completedAt?: string;
-}
+const NEXT: Record<string, string> = { Confirmed: "Preparation", Preparation: "In Progress", "In Progress": "Completed" };
 
-export default function ManagerEventsPage() {
-  const [events, setEvents] = useState<Event[]>([]);
-  const [showStatusConfirm, setShowStatusConfirm] = useState<{
-    bookingId: string;
-    currentStatus: string;
-    newStatus: string;
-  } | null>(null);
-  const navigate = useNavigate();
-  const searchParams = useSearchParams();
-  const toast = toast;
-
-  // Fetch events on mount
-  useEffect(() => {
-    // Simulate fetching events - in real app, would fetch from API
-    const sampleEvents: Event[] = [
-      {
-        id: "#E001",
-        bookingId: "#101",
-        customerName: "John Doe",
-        eventType: "Wedding",
-        eventDate: "2024-06-15",
-        location: "Dhaka",
-        guests: 120,
-        packageName: "Wedding Package",
-        status: "Upcoming",
-      },
-      {
-        id: "#E002",
-        bookingId: "#102",
-        customerName: "Jane Smith",
-        eventType: "Corporate",
-        eventDate: "2024-07-20",
-        location: "Chittagong",
-        guests: 50,
-        packageName: "Corporate Package",
-        status: "Ongoing",
-        startedAt: "2024-07-20T10:00:00Z",
-      },
-      {
-        id: "#E003",
-        bookingId: "#103",
-        customerName: "Bob Wilson",
-        eventType: "Birthday",
-        eventDate: "2024-08-10",
-        location: "Sylhet",
-        guests: 30,
-        packageName: "Birthday Package",
-        status: "Completed",
-        completedAt: "2024-08-10T22:00:00Z",
-      },
-      {
-        id: "#E004",
-        bookingId: "#104",
-        customerName: "Alice Rahman",
-        eventType: "Anniversary",
-        eventDate: "2024-09-05",
-        location: "Dhaka",
-        guests: 80,
-        packageName: "Premium Package",
-        status: "Upcoming",
-      },
-      {
-        id: "#E005",
-        bookingId: "#105",
-        customerName: "Tom Ahmed",
-        eventType: "Wedding",
-        eventDate: "2024-10-20",
-        location: "Chittagong",
-        guests: 150,
-        packageName: "Wedding Package",
-        status: "Ongoing",
-        startedAt: "2024-10-15T14:00:00Z",
-      },
-    ];
-
-    setEvents(sampleEvents);
+export default function Page() {
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [target, setTarget] = useState<any>(null);
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    setLoading(true); setError("");
+    try { const d = await apiJson("/api/bookings?limit=100"); setBookings((d.bookings || []).filter((b: any) => !["Pending", "Rejected", "Cancelled"].includes(b.status))); }
+    catch (e: any) { setError(e?.data?.message || "Could not load events"); }
+    finally { setLoading(false); }
   }, []);
+  useEffect(() => { load(); }, [load]);
 
-  // Get valid status transitions
-  const getValidTransitions = (status: string): string[] => {
-    const transitions: string[] = [];
+  const groups = useMemo(() => ({
+    Upcoming: bookings.filter(b => ["Confirmed", "Preparation"].includes(b.status)),
+    Ongoing: bookings.filter(b => b.status === "In Progress"),
+    Completed: bookings.filter(b => b.status === "Completed"),
+  }), [bookings]);
 
-    switch (status) {
-      case "Upcoming":
-        transitions.push("Ongoing");
-        break;
-      case "Ongoing":
-        transitions.push("Completed");
-        break;
-      case "Completed":
-      case "Cancelled":
-      case "Rejected":
-        // No transitions
-        break;
-    }
-
-    return transitions;
-  };
-
-  const handleStatusChange = (bookingId: string, currentStatus: string, newStatus: string) => {
-    setShowStatusConfirm(null);
-
-    const newEvents = events.map(event =>
-      event.bookingId === bookingId
-        ? { ...event, status: newStatus }
-        : event
-    );
-
-    setEvents(newEvents);
-    toast({
-      title: "Status Updated",
-      description: `Event #${bookingId} status changed to ${newStatus}.`,
-    });
-  };
+  async function move() {
+    if (!target) return; setBusy(true);
+    try { await apiJson(`/api/bookings/${target._id || target.id}/move`, { method: "POST", body: "{}" }); toast.success("Event status updated"); setTarget(null); await load(); }
+    catch (e: any) { toast.error(e?.data?.message || "Could not update status"); }
+    finally { setBusy(false); }
+  }
 
   return (
-    <main className="min-h-screen bg-background">
-      <Sidebar role="manager" />
-      <div className="ml-64 flex flex-col min-h-screen overflow-hidden md:ml-84">
-        <Header role="manager" onLogout={() => {}} />
-        <div className="flex-1 p-6 overflow-x-auto">
-          <Container>
-            <SectionHeading
-              title="Event Management"
-              description="Track and manage event statuses"
-            />
-
-            {/* Events Summary */}
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="bg-background rounded-lg border border-border p-4">
-                <h3 className="font-heading text-xl font-semibold text-foreground">
-                  {events.filter(e => e.status === "Upcoming").length}
-                </h3>
-                <p className="text-muted-foreground">Upcoming</p>
-              </div>
-              <div className="bg-background rounded-lg border border-border p-4">
-                <h3 className="font-heading text-xl font-semibold text-foreground">
-                  {events.filter(e => e.status === "Ongoing").length}
-                </h3>
-                <p className="text-muted-foreground">Ongoing</p>
-              </div>
-              <div className="bg-background rounded-lg border border-border p-4">
-                <h3 className="font-heading text-xl font-semibold text-foreground">
-                  {events.filter(e => e.status === "Completed").length}
-                </h3>
-                <p className="text-muted-foreground">Completed</p>
-              </div>
-            </div>
-
-            {/* Events Table */}
-            {events.length === 0 ? (
-              <p className="text-muted-foreground mb-6">No events found.</p>
-            ) : (
-              <div className="bg-background rounded-lg border border-border p-6">
-                <h3 className="font-heading text-lg font-semibold text-foreground mb-4">
-                  Events List
-                </h3>
-
-                <table className="w-full">
-                  <thead>
-                    <tr>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Event ID
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Customer
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Event Type
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Date
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Guests
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Package
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Status
-                      </th>
-                      <th className="text-left text-xs font-medium text-muted-foreground">
-                        Actions
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {events.map((event) => (
-                      <tr key={event.id} className="border-b transition-colors hover:bg-muted/50">
-                        <td className="font-medium">{event.id}</td>
-                        <td>{event.customerName}</td>
-                        <td>{event.eventType}</td>
-                        <td>{event.eventDate}</td>
-                        <td>{event.guests}</td>
-                        <td>{event.packageName}</td>
-                        <td>
-                          <StatusBadge status={event.status} />
-                        </td>
-                        <td>
-                          {event.status === "Upcoming" && (
-                            <Button
-                              onClick={() =>
-                                setShowStatusConfirm({
-                                  bookingId: event.bookingId,
-                                  currentStatus: event.status,
-                                  newStatus: "Ongoing",
-                                })
-                              }
-                              className="text-sm text-primary"
-                            >
-                              Start
-                            </Button>
-                          )}
-
-                          {event.status === "Ongoing" && (
-                            <Button
-                              onClick={() =>
-                                setShowStatusConfirm({
-                                  bookingId: event.bookingId,
-                                  currentStatus: event.status,
-                                  newStatus: "Completed",
-                                })
-                              }
-                              className="text-sm text-success"
-                            >
-                              Complete
-                            </Button>
-                          )}
-
-                          {event.startedAt && (
-                            <span className="text-xs text-muted-foreground ml-2">
-                              Started: {event.startedAt}
-                            </span>
-                          )}
-
-                          {event.completedAt && (
-                            <span className="text-xs text-muted-foreground ml-2">
-                              Completed: {event.completedAt}
-                            </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-            {/* Status Change Confirm Dialog */}
-            {showStatusConfirm && (
-              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
-                <div className="bg-background rounded-lg border border-border p-6 max-w-sm">
-                  <h3 className="font-heading font-semibold text-foreground mb-4">
-                    Change Event Status
-                  </h3>
-                  <p className="text-muted-foreground mb-6">
-                    Change "{showStatusConfirm.currentStatus}" to "{showStatusConfirm.newStatus}"?
-                  </p>
-                  <div className="flex justify-end gap-3">
-                    <button
-                      onClick={() => setShowStatusConfirm(null)}
-                      className="w-24 rounded-lg border border-border px-4 py-2 text-sm hover:bg-muted hover:text-foreground transition-colors"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      onClick={() =>
-                        handleStatusChange(
-                          showStatusConfirm.bookingId,
-                          showStatusConfirm.currentStatus,
-                          showStatusConfirm.newStatus
-                        )
-                      }
-                      className="w-24 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-                    >
-                      {showStatusConfirm.newStatus}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-          </Container>
+    <DashboardShell defaultRole="manager">
+      <SectionHeading title="Events" description="Upcoming, ongoing and completed events for your packages. Use the one next status button on each event." />
+      {loading ? <LoadingState /> : error ? <ErrorState message={error} retry={load} /> : (
+        <div className="space-y-8">
+          {(Object.entries(groups) as [string, any[]][]).map(([name, list]) => (
+            <section key={name} aria-label={name}>
+              <h2 className="mb-3 font-heading text-xl font-semibold">{name} <span className="text-base font-normal text-muted-foreground">({list.length})</span></h2>
+              {list.length === 0 ? <EmptyState title={`No ${name.toLowerCase()} events`} /> : <div className="grid gap-3 md:grid-cols-2">{list.map((b: any) => (
+                <article key={String(b._id || b.id)} className="rounded-xl border border-border bg-card p-4 shadow-sm">
+                  <div className="flex items-start justify-between gap-3"><div><h3 className="font-semibold">{b.eventType} · {b.packageSnapshot?.name || "Package"}</h3><p className="mt-1 text-sm text-muted-foreground">{b.customerName || "Customer"} · {fmtDate(b.eventDate)} · {b.location} · {b.guests} guests · {taka(b.totalAmount)}</p></div><StatusBadge status={b.status} /></div>
+                  {NEXT[b.status] && <Button size="sm" className="mt-4 rounded-full" onClick={() => setTarget(b)}>Move to {NEXT[b.status]}</Button>}
+                  {name === "Completed" && <p className="mt-3 text-sm text-muted-foreground">Payment: {b.paymentStatus}</p>}
+                </article>
+              ))}</div>}
+            </section>
+          ))}
         </div>
-      </div>
-    </main>
+      )}
+      <ConfirmDialog open={!!target} onClose={() => setTarget(null)} onConfirm={move} busy={busy} title="Update event status?" description={target ? `Move this event from ${target.status} to ${NEXT[target.status] || ""}?` : ""} confirmText="Yes, move forward" />
+    </DashboardShell>
   );
 }
