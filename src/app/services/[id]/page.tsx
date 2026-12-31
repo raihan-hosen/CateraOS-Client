@@ -55,7 +55,7 @@ export default function Page() {
           <div className="flex items-center justify-between"><StatusBadge status={p.availability === false ? "Unavailable" : "Available"} /><span className="text-sm text-muted-foreground">{p.category}</span></div>
           <p className="mt-4 font-heading text-3xl font-semibold">{taka(p.pricePerPerson)}<span className="text-base font-normal text-muted-foreground"> / person</span></p>
           <p className="mt-1 text-sm text-muted-foreground">Minimum {p.minimumGuests || 1} guests</p>
-          <Button className="mt-5 w-full rounded-full" disabled={p.availability === false} onClick={() => { if (!session) router.push(`/login?callbackUrl=${encodeURIComponent(`/dashboard/customer/packages?package=${id}`)}`); else router.push(`/dashboard/customer/packages?package=${id}`); }}>Book This Package</Button>
+          <Button className="mt-5 w-full rounded-full" disabled={p.availability === false} onClick={() => { if (!session) router.push(`/login?callbackURL=${encodeURIComponent(`/dashboard/customer/packages?package=${id}`)}`); else router.push(`/dashboard/customer/packages?package=${id}`); }}>Book This Package</Button>
           <p className="mt-3 text-xs leading-5 text-muted-foreground">Fixed price per person. The server calculates the final total when you submit the booking form.</p>
         </aside>
       </div>

@@ -21,6 +21,7 @@ export default function Page() {
   const [error, setError] = useState("");
   const [pending, setPending] = useState<{ type: "accept" | "reject" | "move"; b: any } | null>(null);
   const [reason, setReason] = useState("");
+  const [rejectTarget, setRejectTarget] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -57,7 +58,7 @@ export default function Page() {
                   <td className="px-4 py-3 font-medium">{b.customerName || b.customerEmail || "Customer"}</td><td className="px-4 py-3">{b.eventType}</td><td className="px-4 py-3">{fmtDate(b.eventDate)}</td><td className="px-4 py-3">{b.location}</td><td className="px-4 py-3">{b.guests}</td><td className="px-4 py-3">{b.packageSnapshot?.name || "Package"}</td><td className="px-4 py-3 font-medium">{taka(b.totalAmount)}</td>
                   <td className="px-4 py-3"><StatusBadge status={b.status} /><span className="mt-1 block text-xs text-muted-foreground">{b.paymentStatus}</span></td>
                   <td className="px-4 py-3"><div className="flex flex-wrap gap-1">
-                    {b.status === "Pending" && <><Button size="sm" className="rounded-full" onClick={() => setPending({ type: "accept", b })}>Accept</Button><Button size="sm" variant="outline" className="rounded-full text-destructive" onClick={() => setPending({ type: "reject", b })}>Reject</Button></>}
+                    {b.status === "Pending" && <><Button size="sm" className="rounded-full" onClick={() => setPending({ type: "accept", b })}>Accept</Button><Button size="sm" variant="outline" className="rounded-full text-destructive" onClick={() => { setRejectTarget(b); setReason(""); }}>Reject</Button></>}
                     {NEXT[b.status] && b.status !== "Pending" && <Button size="sm" className="rounded-full" onClick={() => setPending({ type: "move", b })}>Move to {NEXT[b.status]}</Button>}
                     <Button size="sm" variant="ghost" className="rounded-full" onClick={() => setOpenId(expanded ? null : id)}>{expanded ? "Hide details" : "Details"}</Button>
                   </div></td>
@@ -69,7 +70,7 @@ export default function Page() {
         </ScrollableTable>
       )}
 
-      {pending?.type === "reject" && <div className="mt-4 rounded-xl border border-border bg-card p-4"><label className="text-sm font-medium" htmlFor="reject-reason">Rejection reason (optional)</label><Input id="reject-reason" className="mt-1" value={reason} onChange={e => setReason(e.target.value)} placeholder="e.g. Fully booked that day" /></div>}
+      {rejectTarget && <div className="mt-4 rounded-xl border border-border bg-card p-4 shadow-sm"><p className="text-sm font-medium">Reject booking for {rejectTarget.customerName || "this customer"}?</p><label className="mt-3 block text-sm font-medium" htmlFor="reject-reason">Rejection reason (optional)</label><Input id="reject-reason" className="mt-1" value={reason} onChange={e => setReason(e.target.value)} placeholder="e.g. Fully booked that day" /><div className="mt-3 flex gap-2"><Button variant="outline" className="rounded-full" onClick={() => setRejectTarget(null)}>Keep booking</Button><Button className="rounded-full" onClick={() => { setPending({ type: "reject", b: rejectTarget }); setRejectTarget(null); }}>Continue to confirm</Button></div></div>}
       <ConfirmDialog open={!!pending} onClose={() => setPending(null)} onConfirm={act} busy={busy}
         title={pending?.type === "accept" ? "Accept booking?" : pending?.type === "reject" ? "Reject booking?" : "Move booking forward?"}
         description={pending?.type === "accept" ? "This Pending booking will move to Confirmed and the customer will be notified." : pending?.type === "reject" ? "This Pending booking will be rejected and the customer will be notified with your reason." : `This booking will move one step to ${pending ? NEXT[pending.b.status] : ""}. Skipping a status is not allowed.`}

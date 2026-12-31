@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, X as CloseIcon, Phone } from "lucide-react";
 import { cn } from "cn";
@@ -30,6 +30,7 @@ function isActiveLink(pathname: string, href: string) {
 
 export function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const { data: session, isPending } = authClient.useSession();
 
@@ -109,7 +110,7 @@ export function Navbar() {
             ) : session ? (
               <UserMenu user={session.user} />
             ) : (
-              <div className="hidden items-center gap-1 md-flex">
+              <div className="hidden items-center gap-1 md:flex">
                 {authLinks.map((link) => (
                   <Button
                     key={link.href}
@@ -143,6 +144,42 @@ export function Navbar() {
             </button>
           </div>
         </div>
+
+        {open && (
+          <nav id="mobile-menu" aria-label="Mobile" className="mt-2 rounded-3xl bg-charcoal p-3 shadow-lg md:hidden">
+            <ul className="flex flex-col">
+              {navLinks.map((link) => {
+                const active = isActiveLink(pathname, link.href);
+                return (
+                  <li key={link.href}>
+                    <Link href={link.href} aria-current={active ? "page" : undefined} onClick={() => setOpen(false)}
+                      className={cn("block rounded-full px-4 py-2.5 text-sm font-medium", active ? "bg-cream text-charcoal" : "text-cream/85 hover:bg-cream/10 hover:text-cream")}>
+                      {link.label}
+                    </Link>
+                  </li>
+                );
+              })}
+              {!session && authLinks.map((link) => (
+                <li key={link.href} className="mt-1">
+                  <Link href={`${link.href}?callbackURL=${encodeURIComponent(pathname)}`} onClick={() => setOpen(false)}
+                    className={cn("block rounded-full px-4 py-2.5 text-sm font-medium", link.href === "/login" ? "text-cream/85 hover:bg-cream/10" : "bg-primary text-center text-primary-foreground")}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+              {session && (
+                <>
+                  <li className="mt-1">
+                    <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-full px-4 py-2.5 text-sm font-medium text-cream/85 hover:bg-cream/10 hover:text-cream">Dashboard</Link>
+                  </li>
+                  <li className="mt-1">
+                    <button type="button" onClick={async () => { setOpen(false); await authClient.signOut(); router.push("/"); router.refresh(); }} className="block w-full rounded-full px-4 py-2.5 text-left text-sm font-medium text-cream/85 hover:bg-cream/10 hover:text-cream">Log out</button>
+                  </li>
+                </>
+              )}
+            </ul>
+          </nav>
+        )}
       </Container>
     </header>
   );

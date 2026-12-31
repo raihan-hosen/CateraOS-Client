@@ -20,6 +20,7 @@ export default function Page() {
   const [status, setStatus] = useState("");
   const [search, setSearch] = useState("");
   const [refund, setRefund] = useState<any>(null);
+  const [confirmRefund, setConfirmRefund] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
@@ -37,7 +38,7 @@ export default function Page() {
     if (!refund) return;
     if (!reason.trim()) return toast.error("A refund reason is required");
     setBusy(true);
-    try { await apiJson(`/api/transactions/${refund.transactionId}/refund`, { method: "POST", body: JSON.stringify({ reason }) }); toast.success("Refund accepted by gateway"); setRefund(null); setReason(""); await load(); }
+    try { await apiJson(`/api/transactions/${refund.transactionId}/refund`, { method: "POST", body: JSON.stringify({ reason }) }); toast.success("Refund accepted by gateway"); setRefund(null); setConfirmRefund(false); setReason(""); await load(); }
     catch (e: any) { toast.error(e?.data?.message || "Refund failed"); }
     finally { setBusy(false); }
   }
@@ -56,11 +57,11 @@ export default function Page() {
       </div>
       {loading ? <LoadingState /> : error ? <ErrorState message={error} retry={load} /> : items.length === 0 ? <EmptyState title="No transactions match" /> : (
         <ScrollableTable><table className="w-full min-w-[860px] text-sm"><thead><tr className="border-b border-border text-left text-xs uppercase text-muted-foreground"><th className="px-4 py-3">Transaction</th><th className="px-4 py-3">Amount</th><th className="px-4 py-3">Method</th><th className="px-4 py-3">Date</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Action</th></tr></thead><tbody>
-          {items.map(t => <tr key={String(t._id || t.transactionId)} className="border-b border-border/60"><td className="px-4 py-3 font-medium">{t.transactionId}<span className="block text-xs font-normal text-muted-foreground">Booking {String(t.bookingId || "").slice(-6)}</span></td><td className="px-4 py-3">{taka(t.amount)} {t.currency || "BDT"}</td><td className="px-4 py-3">{t.paymentMethod || "SSLCommerz"}</td><td className="px-4 py-3">{fmtDate(t.paidAt || t.createdAt)}</td><td className="px-4 py-3"><StatusBadge status={t.status} /></td><td className="px-4 py-3">{t.status === "Paid" && <Button size="sm" variant="outline" className="rounded-full text-destructive" onClick={() => setRefund(t)}>Refund</Button>}</td></tr>)}
+          {items.map(t => <tr key={String(t._id || t.transactionId)} className="border-b border-border/60"><td className="px-4 py-3 font-medium">{t.transactionId}<span className="block text-xs font-normal text-muted-foreground">Booking {String(t.bookingId || "").slice(-6)}</span></td><td className="px-4 py-3">{taka(t.amount)} {t.currency || "BDT"}</td><td className="px-4 py-3">{t.paymentMethod || "SSLCommerz"}</td><td className="px-4 py-3">{fmtDate(t.paidAt || t.createdAt)}</td><td className="px-4 py-3"><StatusBadge status={t.status} /></td><td className="px-4 py-3">{t.status === "Paid" && <Button size="sm" variant="outline" className="rounded-full text-destructive" onClick={() => { setRefund(t); setReason(""); setConfirmRefund(false); }}>Refund</Button>}</td></tr>)}
         </tbody></table></ScrollableTable>
       )}
-      {refund && <div className="mt-4 max-w-md rounded-xl border border-border bg-card p-4"><label className="text-sm font-medium" htmlFor="refund-reason">Refund reason *</label><Input id="refund-reason" className="mt-1" value={reason} onChange={e => setReason(e.target.value)} placeholder="Why is this being refunded?" /></div>}
-      <ConfirmDialog open={!!refund} onClose={() => setRefund(null)} onConfirm={doRefund} busy={busy} title="Refund this transaction?" description="A reason is required. The booking becomes Refunded only if the gateway accepts the refund; a transaction can only be refunded once." confirmText="Yes, refund" />
+      {refund && <div className="mt-4 max-w-md rounded-xl border border-border bg-card p-4 shadow-sm"><p className="text-sm font-medium">Refund {refund.transactionId}?</p><label className="mt-3 block text-sm font-medium" htmlFor="refund-reason">Refund reason *</label><Input id="refund-reason" className="mt-1" value={reason} onChange={e => setReason(e.target.value)} placeholder="Why is this being refunded?" /><div className="mt-3 flex gap-2"><Button variant="outline" className="rounded-full" onClick={() => { setRefund(null); setReason(""); }}>Cancel</Button><Button className="rounded-full" onClick={() => { if (!reason.trim()) return toast.error("A refund reason is required"); setConfirmRefund(true); }}>Continue to confirm</Button></div></div>}
+      <ConfirmDialog open={confirmRefund && !!refund} onClose={() => setConfirmRefund(false)} onConfirm={doRefund} busy={busy} title="Refund this transaction?" description="The booking becomes Refunded only if the gateway accepts the refund; a transaction can only be refunded once." confirmText="Yes, refund" />
     </DashboardShell>
   );
 }

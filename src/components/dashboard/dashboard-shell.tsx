@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
-import { Bell, CalendarDays, CreditCard, FolderOpen, Home, LayoutDashboard, LogOut, Menu, Package, Settings, Star, User, Users, X } from "lucide-react";
+import { Bell, CalendarDays, CreditCard, FolderOpen, Home, LayoutDashboard, LogOut, Menu, Package, Settings, User, Users, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { fetchApi } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
@@ -159,7 +159,6 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
         </header>
         <main className="mx-auto w-full max-w-7xl min-w-0 p-4 sm:p-6">{children}</main>
       </div>
-      <span className="hidden"><Star /></span>
     </div>
   );
 }

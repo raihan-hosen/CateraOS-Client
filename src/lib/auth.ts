@@ -90,6 +90,7 @@ export const auth = betterAuth({
       isActive: {
         type: "boolean",
         defaultValue: true,
+        input: false,
       },
       phone: {
         type: "string",

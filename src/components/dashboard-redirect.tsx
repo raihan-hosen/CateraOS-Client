@@ -11,6 +11,7 @@ export function DashboardRedirect() {
     (async () => {
       try {
         const res = await fetchApi("/api/users/me");
+        if (!res.ok) { router.replace("/login?callbackURL=%2Fdashboard"); return; }
         const data = await res.json().catch(() => null);
         const role = data?.data?.user?.role || "customer";
         router.replace(role === "admin" ? "/dashboard/admin" : role === "manager" ? "/dashboard/manager" : "/dashboard/customer");
