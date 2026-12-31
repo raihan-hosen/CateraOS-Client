@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { clearCachedToken } from "@/lib/api-client";
 import { formatAuthError } from "@/lib/auth-errors";
 import { PASSWORD_ERROR, validatePassword } from "@/lib/password";
 import { Button } from "@/components/ui/button";

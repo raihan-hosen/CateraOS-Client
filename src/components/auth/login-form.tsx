@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -18,6 +18,7 @@ interface LoginFormProps {
 
 export function LoginForm({ callbackURL }: LoginFormProps) {
   const router = useRouter();
+  const { data: session, isPending: sessionPending } = authClient.useSession();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<{
@@ -26,6 +27,12 @@ export function LoginForm({ callbackURL }: LoginFormProps) {
     form?: string;
   }>({});
   const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    if (!sessionPending && session) {
+      router.replace(callbackURL);
+    }
+  }, [session, sessionPending, router, callbackURL]);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
