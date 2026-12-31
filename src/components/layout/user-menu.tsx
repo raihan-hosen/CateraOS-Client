@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LayoutDashboard, Loader2, LogOut } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { clearCachedToken } from "@/lib/api-client";
 import {
   Avatar,
   AvatarFallback,
@@ -48,9 +49,10 @@ export function UserMenu({ user }: UserMenuProps) {
 
   async function handleSignOut() {
     setSigningOut(true);
-    await authClient.signOut();
-    router.push("/");
-    router.refresh();
+    clearCachedToken();
+    try { window.localStorage.removeItem("cateraos_role"); } catch {}
+    await authClient.signOut().catch(() => {});
+    window.location.href = "/";
   }
 
   return (

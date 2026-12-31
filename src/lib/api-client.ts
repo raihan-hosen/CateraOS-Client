@@ -2,6 +2,10 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 let cachedToken: { token: string; expiresAt: number } | null = null;
 
+export function clearCachedToken() {
+  cachedToken = null;
+}
+
 async function getJwtToken(): Promise<string | null> {
   if (typeof window === "undefined") return null;
   const now = Date.now();

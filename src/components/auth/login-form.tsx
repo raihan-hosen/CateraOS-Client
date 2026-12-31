@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import { clearCachedToken } from "@/lib/api-client";
 import { formatAuthError } from "@/lib/auth-errors";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +62,7 @@ export function LoginForm({ callbackURL }: LoginFormProps) {
     }
 
     // Signed in — go back to where the user came from.
+    clearCachedToken();
     router.push(callbackURL);
     router.refresh();
   }

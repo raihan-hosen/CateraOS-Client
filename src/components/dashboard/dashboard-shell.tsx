@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { Bell, CalendarDays, CreditCard, FolderOpen, Home, LayoutDashboard, LogOut, Menu, Package, Settings, User, Users, X } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
-import { fetchApi } from "@/lib/api-client";
+import { fetchApi, clearCachedToken } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 
 type Role = "customer" | "manager" | "admin";
@@ -47,7 +47,11 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
   }, []);
   const router = useRouter();
   const { data: session } = authClient.useSession();
-  const [role, setRole] = useState<Role>(defaultRole);
+  const [role, setRole] = useState<Role>(() => {
+    if (typeof window === "undefined") return defaultRole;
+    const saved = window.localStorage.getItem("cateraos_role");
+    return saved === "admin" || saved === "manager" || saved === "customer" ? saved : defaultRole;
+  });
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
@@ -60,7 +64,10 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
         const res = await fetchApi("/api/users/me");
         const data = await res.json().catch(() => null);
         const r = data?.data?.user?.role;
-        if (!cancelled && (r === "customer" || r === "manager" || r === "admin")) setRole(r);
+        if (!cancelled && (r === "customer" || r === "manager" || r === "admin")) {
+          setRole(r);
+          try { window.localStorage.setItem("cateraos_role", r); } catch {}
+        }
       } catch { /* keep default */ }
     })();
     return () => { cancelled = true; };
@@ -153,7 +160,7 @@ export function DashboardShell({ children, defaultRole }: { children: ReactNode;
                 <div className="absolute right-0 top-12 z-50 w-56 rounded-xl border border-border bg-card p-2 shadow-xl" role="menu">
                   <p className="truncate px-3 py-2 text-sm"><span className="block font-semibold">{user?.name || ""}</span><span className="text-muted-foreground">{user?.email || ""}</span></p>
                   <Link href={role === "manager" ? "/dashboard/manager/profile" : role === "admin" ? "/dashboard/admin" : "/dashboard/customer/profile"} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm hover:bg-muted" onClick={() => setProfileOpen(false)}><Settings className="h-4 w-4" /> {role === "admin" ? "Dashboard" : "Profile"}</Link>
-                  <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10" onClick={async () => { await authClient.signOut(); router.push("/login"); router.refresh(); }}><LogOut className="h-4 w-4" /> Logout</button>
+                  <button className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-destructive hover:bg-destructive/10" onClick={async () => { clearCachedToken(); try { window.localStorage.removeItem("cateraos_role"); } catch {} await authClient.signOut().catch(() => {}); window.location.href = "/login"; }}><LogOut className="h-4 w-4" /> Logout</button>
                 </div>
               )}
             </div>

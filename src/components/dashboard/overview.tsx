@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarDays, CheckCircle2, Clock, CreditCard, Package, Users, Wallet } from "lucide-react";
+import { CalendarDays, CheckCircle2, Clock, CreditCard, Package, Wallet } from "lucide-react";
 import { apiJson } from "@/lib/api-client";
 import { DashboardShell } from "./dashboard-shell";
 import { StatCard } from "./stat-card";
@@ -31,7 +31,6 @@ export function Overview({ role, title, description }: { role: "customer" | "man
     { title: "Revenue (Paid)", value: taka(stats.totalRevenue), icon: <Wallet className="h-5 w-5" /> },
     { title: "Bookings", value: stats.totalBookings ?? 0, icon: <CalendarDays className="h-5 w-5" /> },
     { title: "Awaiting Payment", value: stats.awaitingPayment ?? 0, icon: <Clock className="h-5 w-5" /> },
-    { title: "Users", value: stats.totalUsers ?? 0, icon: <Users className="h-5 w-5" /> },
     { title: "Packages", value: stats.totalPackages ?? 0, icon: <Package className="h-5 w-5" /> },
   ] : role === "manager" ? [
     { title: "My Bookings", value: stats.totalBookings ?? 0, icon: <CalendarDays className="h-5 w-5" /> },

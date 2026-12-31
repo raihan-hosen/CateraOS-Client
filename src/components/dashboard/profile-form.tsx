@@ -51,7 +51,11 @@ export function ProfileForm({ role }: { role: "customer" | "manager" }) {
           {role === "manager" && (
             <>
               <div><label className="text-sm font-medium" htmlFor="pf-business">Business name</label><Input id="pf-business" className="mt-1" value={form.businessName} onChange={e => set("businessName", e.target.value)} placeholder="Your catering business" /></div>
-              <div><label className="text-sm font-medium" htmlFor="pf-desc">Catering description</label><Textarea id="pf-desc" className="mt-1 min-h-28" rows={4} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Tell customers about your catering style, specialties, and service area." /></div>
+              <div>
+                <label className="text-sm font-medium" htmlFor="pf-desc">Catering description</label>
+                <p className="mt-1 text-xs text-muted-foreground">Shown to customers on your packages and profile.</p>
+                <Textarea id="pf-desc" className="mt-2 min-h-32" rows={5} value={form.description} onChange={e => set("description", e.target.value)} placeholder="Tell customers about your catering style, specialties, and service area." />
+              </div>
             </>
           )}
           <div className="grid gap-4 sm:grid-cols-2">

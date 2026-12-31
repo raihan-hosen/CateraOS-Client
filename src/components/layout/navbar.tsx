@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Menu, X as CloseIcon, Phone } from "lucide-react";
 import { cn } from "cn";
 import { authClient } from "@/lib/auth-client";
+import { clearCachedToken } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Container } from "./container";
 import { BrandLogo } from "./brand-logo";
@@ -173,7 +174,7 @@ export function Navbar() {
                     <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-full px-4 py-2.5 text-sm font-medium text-cream/85 hover:bg-cream/10 hover:text-cream">Dashboard</Link>
                   </li>
                   <li className="mt-1">
-                    <button type="button" onClick={async () => { setOpen(false); await authClient.signOut(); router.push("/"); router.refresh(); }} className="block w-full rounded-full px-4 py-2.5 text-left text-sm font-medium text-cream/85 hover:bg-cream/10 hover:text-cream">Log out</button>
+                    <button type="button" onClick={async () => { setOpen(false); clearCachedToken(); try { window.localStorage.removeItem("cateraos_role"); } catch {} await authClient.signOut().catch(() => {}); window.location.href = "/"; }} className="block w-full rounded-full px-4 py-2.5 text-left text-sm font-medium text-cream/85 hover:bg-cream/10 hover:text-cream">Log out</button>
                   </li>
                 </>
               )}
