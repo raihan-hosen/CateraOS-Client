@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 
@@ -12,8 +13,10 @@ export default function PublicLayout({
 }) {
   return (
     <>
-      <Navbar />
-      <main className="flex-1">{children}</main>
+      <Suspense fallback={<div className="h-[88px] bg-background" />}>
+        <Navbar />
+      </Suspense>
+      <div className="flex-1">{children}</div>
       <Footer />
     </>
   );
